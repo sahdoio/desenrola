@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "description": "Organize suas finanças, quite suas dívidas e acompanhe o plano até a última parcela."
+  },
+  "home": {
+    "tagline": "Organize suas finanças, compare estratégias de quitação e acompanhe seu plano até a última parcela.",
+    "apiLabel": "API",
+    "apiStatus": {
+      "checking": "verificando…",
+      "online": "online",
+      "offline": "indisponível"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "http.internal_error": "Algo deu errado. Tente novamente.",
+  "http.not_found": "O recurso solicitado não foi encontrado.",
+  "http.unsupported_media_type": "O corpo da requisição deve ser JSON.",
+  "validation.failed": "Alguns campos são inválidos."
+}

@@ -1,0 +1,33 @@
+.page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.status {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.online {
+  color: var(--accent);
+}
+
+.offline {
+  color: var(--danger);
+}

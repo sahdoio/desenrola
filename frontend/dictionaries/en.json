@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "description": "Organize your finances, pay off your debts and follow the plan to the last installment."
+  },
+  "home": {
+    "tagline": "Organize your finances, compare payoff strategies and follow your plan to the last installment.",
+    "apiLabel": "API",
+    "apiStatus": {
+      "checking": "checking…",
+      "online": "online",
+      "offline": "unavailable"
+    }
+  }
+}
