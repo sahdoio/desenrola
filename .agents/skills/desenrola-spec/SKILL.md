@@ -62,7 +62,7 @@ relationships when the dependency is another issue.
 
 - Edit the body with `gh issue edit <n> -R sahdoio/desenrola --body-file <file>`, preserving the
   template and checked boxes. Keep the stack references current (Axum/SQLx backend, Next.js on
-  Cloudflare Workers, ports and adapters) — never Laravel or Inertia.
+  Cloudflare Workers, ports and adapters).
 - When code reveals a needed behaviour change, update the issue **before** the code, and say so
   to the user.
 - Write the body to a temp file in the scratchpad, never into the repository.
