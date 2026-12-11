@@ -1,48 +1,83 @@
-# Laravel for Rust Application
+# Desenrola — agent guide
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+Personal finance app in Brazilian Portuguese: the person records income, expenses, debts and
+installments (by form, audio or conversation with an agent), compares payoff strategies and
+follows a plan to the last installment. Interest, installments and projections are computed in
+the backend with explicit, versioned, tested rules; the agent explains and proposes, never
+calculates or writes on its own.
 
-## Project Layout
+Monorepo: **backend in Rust** (Axum, Tokio, SQLx, PostgreSQL, Redis; Rig for AI later) and
+**frontend in Next.js** (App Router, React, TypeScript), deployed to Cloudflare Workers through
+OpenNext. Specs live in the **GitHub Project** ([Desenrola](https://github.com/users/sahdoio/projects/7)),
+one issue per feature; the product page is in Notion (Side Projects → Desenrola).
 
-- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
-- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
-- `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
-- `src/config/` — Application configuration structs.
-- `src/console/` — Console commands.
-- `src/events/` & `src/listeners/` — Application events and listeners.
-- `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/` — Feature and direct component tests (`#[laravel::test]`).
+## Layout
 
-## Commands
+| Path | What lives there |
+|------|------------------|
+| `backend/` | REST API and CLI — see [architecture/backend.md](.agents/architecture/backend.md) |
+| `frontend/` | Web app — see [architecture/frontend.md](.agents/architecture/frontend.md) |
+| `Makefile`, `docker-compose.yml`, `.env.example` | Dev commands and local infrastructure — see [SETUP.md](SETUP.md) |
+| `docs/` | Human guides and domain references ([calculation-rules.md](docs/calculation-rules.md)) |
+| `.agents/rules/` | Rules every change follows |
+| `.agents/architecture/` | How each app is structured and why |
+| `.agents/skills/` | Project skills (linked from `.claude/skills/`) |
+| `.github/workflows/` | CI: backend (fmt, clippy, tests on PostgreSQL) and frontend (lint, build) |
 
-- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
-- Lint Rust: `cargo clippy --all-targets`
-- Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+## Running
 
-## Conventions
+Hybrid setup: PostgreSQL and Redis in Docker, the API and the web app on the host with hot
+reload. Requirements: Rust (stable), Node.js 20.9+ and Docker. The full guide is [SETUP.md](SETUP.md).
 
-- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+```bash
+make                # list every target
+make go             # .env, postgres + redis, deps, migrations, API + web
+make dev            # API (:8092) + web app (http://localhost:3031)
+make test           # backend tests (starts the infrastructure)
+make lint           # cargo fmt --check + clippy, frontend lint + build
+make preview        # web app on the Cloudflare Workers runtime (wrangler)
+make db-migration create_users   # new reversible migration; then make db-migrate / db-rollback / db-status
+```
 
-## Skills
+Configuration lives in `.env` (from `.env.example`), loaded by every make target. The API refuses
+to start with pending migrations and never migrates by itself.
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+## Non-negotiables at a glance
 
-- `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
-- `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.
-- `validation-and-input` — Typed request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks, and custom rules.
-- `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
-- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
-- `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
-- `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+- **English in the repository**: code, comments, tests, docs, agent docs, skills, commits.
+  Portuguese only in the `pt-BR` translation catalogs. GitHub issues and Notion are written in
+  Portuguese ([language.md](.agents/rules/language.md)).
+- **Backend: modular, pragmatic Clean Architecture** (ports and adapters).
+  - Code lives in `src/modules/<module>/{domain,app,infra}` plus a shared kernel in `src/shared/`.
+  - Inside a module, dependencies point inwards: `domain` ← `app` ← `infra`.
+  - Business rules live in **use cases**: one struct with one `execute` per file, in `app/`.
+  - The domain is anemic, except for pure calculation engines (amortization), which are pure
+    functions with reference tests.
+  - Only use cases reach persistence, and only through **repository ports** (traits) declared in
+    the domain and implemented in `infra`. Every other external resource (hashing, clock, AI)
+    is inverted the same way.
+  - Modules are not strict bounded contexts: a use case may use another module's domain, never
+    its use cases or adapters.
+  - Details in [architecture.md](.agents/rules/architecture.md).
+- **Money is integer cents (`i64`)**, rates are decimals; never floats for money.
+- **Spec first** (an issue in the GitHub Project) and **tests on real PostgreSQL**.
+
+Skills:
+
+- `desenrola-feature` walks through adding a backend module or feature across the layers.
+- `desenrola-spec` reads, writes and updates the feature specs (issues) in the GitHub Project.
+
+## Rules (read all of them before changing anything)
+
+@.agents/rules/language.md
+@.agents/rules/architecture.md
+@.agents/rules/workflow.md
+@.agents/rules/security.md
+@.agents/rules/testing.md
+
+## Architecture
+
+@.agents/architecture/overview.md
+@.agents/architecture/backend.md
+@.agents/architecture/frontend.md
+@.agents/architecture/i18n.md
