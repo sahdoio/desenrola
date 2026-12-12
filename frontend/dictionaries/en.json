@@ -9,6 +9,40 @@
       "checking": "checking…",
       "online": "online",
       "offline": "unavailable"
-    }
+    },
+    "signIn": "Sign in",
+    "signUp": "Create account"
+  },
+  "auth": {
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordConfirmation": "Confirm password"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "switchPrompt": "New here?",
+      "switchLink": "Create an account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "switchPrompt": "Already have an account?",
+      "switchLink": "Sign in"
+    },
+    "back": "Back to home",
+    "networkError": "Something went wrong. Try again."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Hello, {name}",
+    "signedInAs": "Signed in as {email}",
+    "comingSoon": "Your debts, budget and payoff plan will show up here.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
   }
 }

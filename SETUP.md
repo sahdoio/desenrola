@@ -78,7 +78,9 @@ so the API, the CLI, the tests and Next.js all see the same values.
 | `POSTGRES_PORT` / `REDIS_PORT` | `5434` / `6381` | host ports |
 | `ADDR` | `127.0.0.1:8092` | API listen address |
 | `DATABASE_URL` | `postgres://desenrola:desenrola@localhost:5434/desenrola` | API, migrations |
-| `REDIS_URL` | `redis://localhost:6381/0` | API (from the auth module on) |
+| `REDIS_URL` | `redis://localhost:6381/0` | API rate limits (required by `serve`) |
+| `SECURE_COOKIES` | `false` | `true` in production: session cookie gets `Secure` |
+| `TRUST_PROXY` | `false` | `true` only behind a proxy that sets `X-Forwarded-For` (rate-limit key) |
 | `RUST_LOG` | `info,tower_http=info` | API log filter |
 | `TEST_DATABASE_URL` | `…/desenrola_test` | tests |
 | `WEB_PORT` | `3031` | web app port |

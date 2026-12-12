@@ -26,6 +26,36 @@ impl<S: Send + Sync> FromRequestParts<S> for RequestLocale {
     }
 }
 
+/// A JSON request body whose parse failures are translated problems (400) instead of
+/// axum's plain-text rejections. Missing fields should be `#[serde(default)]`, so the use case
+/// reports them as validation errors per field.
+pub struct JsonBody<T>(pub T);
+
+impl<T, S> axum::extract::FromRequest<S> for JsonBody<T>
+where
+    T: serde::de::DeserializeOwned,
+    S: Send + Sync,
+{
+    type Rejection = Problem;
+
+    async fn from_request(request: axum::extract::Request, state: &S) -> Result<Self, Problem> {
+        let header = request
+            .headers()
+            .get(header::ACCEPT_LANGUAGE)
+            .and_then(|value| value.to_str().ok());
+        let locale = Locale::negotiate(header);
+
+        match Json::<T>::from_request(request, state).await {
+            Ok(Json(value)) => Ok(JsonBody(value)),
+            Err(_) => Err(Problem::new(
+                StatusCode::BAD_REQUEST,
+                "http.invalid_json",
+                locale,
+            )),
+        }
+    }
+}
+
 /// An `application/problem+json` error (RFC 9457) with a stable `code` and a translated `detail`.
 #[derive(Debug, Serialize)]
 pub struct Problem {

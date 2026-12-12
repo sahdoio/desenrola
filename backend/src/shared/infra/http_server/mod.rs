@@ -2,6 +2,7 @@
 //! `application/problem+json` errors and the health check.
 
 mod problem;
+mod web;
 
 use std::any::Any;
 
@@ -17,7 +18,8 @@ use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::trace::TraceLayer;
 
-pub use problem::{Problem, RequestLocale};
+pub use problem::{JsonBody, Problem, RequestLocale};
+pub use web::WebSettings;
 
 use crate::shared::infra::i18n::Locale;
 

@@ -1,6 +1,19 @@
 {
+  "auth.email_invalid": "Informe um e-mail válido.",
+  "auth.email_required": "Informe seu e-mail.",
+  "auth.email_taken": "Este e-mail já está cadastrado.",
+  "auth.invalid_credentials": "E-mail ou senha inválidos.",
+  "auth.name_required": "Informe seu nome.",
+  "auth.name_too_long": "O nome deve ter no máximo 120 caracteres.",
+  "auth.password_confirmation_mismatch": "A confirmação não confere com a senha.",
+  "auth.password_required": "Informe sua senha.",
+  "auth.password_too_long": "A senha deve ter no máximo 128 caracteres.",
+  "auth.password_too_short": "A senha deve ter pelo menos 8 caracteres.",
+  "auth.unauthenticated": "Você não está conectado.",
   "http.internal_error": "Algo deu errado. Tente novamente.",
+  "http.invalid_json": "O corpo da requisição não é um JSON válido.",
   "http.not_found": "O recurso solicitado não foi encontrado.",
+  "http.too_many_requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
   "http.unsupported_media_type": "O corpo da requisição deve ser JSON.",
   "validation.failed": "Alguns campos são inválidos."
 }
