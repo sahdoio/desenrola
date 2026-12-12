@@ -9,6 +9,40 @@
       "checking": "verificando…",
       "online": "online",
       "offline": "indisponível"
-    }
+    },
+    "signIn": "Entrar",
+    "signUp": "Criar conta"
+  },
+  "auth": {
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "password": "Senha",
+      "passwordConfirmation": "Confirme a senha"
+    },
+    "signIn": {
+      "title": "Entrar",
+      "submit": "Entrar",
+      "pending": "Entrando…",
+      "switchPrompt": "Ainda não tem conta?",
+      "switchLink": "Criar uma conta"
+    },
+    "signUp": {
+      "title": "Crie sua conta",
+      "submit": "Criar conta",
+      "pending": "Criando conta…",
+      "switchPrompt": "Já tem uma conta?",
+      "switchLink": "Entrar"
+    },
+    "back": "Voltar para o início",
+    "networkError": "Algo deu errado. Tente de novo."
+  },
+  "dashboard": {
+    "title": "Painel",
+    "greeting": "Olá, {name}",
+    "signedInAs": "Conectado como {email}",
+    "comingSoon": "Suas dívidas, seu orçamento e seu plano de quitação vão aparecer aqui.",
+    "signOut": "Sair",
+    "signingOut": "Saindo…"
   }
 }

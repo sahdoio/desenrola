@@ -2,7 +2,13 @@
 
 use anyhow::Context;
 use clap::{Parser, Subcommand};
-use desenrola::shared::infra::{http_server, postgres};
+use std::net::SocketAddr;
+use std::sync::Arc;
+
+use desenrola::modules::auth::AuthModule;
+use desenrola::shared::infra::http_server::{self, WebSettings};
+use desenrola::shared::infra::postgres;
+use desenrola::shared::infra::rate_limit::RedisRateLimiter;
 use tracing_subscriber::EnvFilter;
 
 #[derive(Parser)]
@@ -19,8 +25,17 @@ struct Cli {
 enum Command {
     /// Run the HTTP API
     Serve {
-        #[arg(long, env = "ADDR", default_value = "127.0.0.1:8090")]
+        #[arg(long, env = "ADDR", default_value = "127.0.0.1:8092")]
         addr: String,
+        /// Redis for shared rate-limit counters
+        #[arg(long, env = "REDIS_URL", hide_env_values = true)]
+        redis_url: String,
+        /// Mark cookies Secure (the site is served over HTTPS)
+        #[arg(long, env = "SECURE_COOKIES", default_value_t = false)]
+        secure_cookies: bool,
+        /// Trust the first X-Forwarded-For hop (only behind a proxy that sets it)
+        #[arg(long, env = "TRUST_PROXY", default_value_t = false)]
+        trust_proxy: bool,
     },
     /// Manage database migrations
     Migrate {
@@ -71,19 +86,34 @@ async fn main() -> anyhow::Result<()> {
     let pool = postgres::connect(&url).await?;
 
     match cli.command {
-        Command::Serve { addr } => {
+        Command::Serve {
+            addr,
+            redis_url,
+            secure_cookies,
+            trust_proxy,
+        } => {
             postgres::require_migrated(&pool).await?;
 
-            let app = http_server::new(&[]);
+            let web = WebSettings {
+                limiter: Arc::new(RedisRateLimiter::connect(&redis_url).await?),
+                secure_cookies,
+                trust_proxy,
+            };
+            let auth = AuthModule::new(pool.clone(), web);
+
+            let app = http_server::new(&[&auth]);
             let listener = tokio::net::TcpListener::bind(&addr)
                 .await
                 .with_context(|| format!("bind {addr}"))?;
             tracing::info!(%addr, "api listening");
-            axum::serve(listener, app)
-                .with_graceful_shutdown(async {
-                    let _ = tokio::signal::ctrl_c().await;
-                })
-                .await?;
+            axum::serve(
+                listener,
+                app.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .with_graceful_shutdown(async {
+                let _ = tokio::signal::ctrl_c().await;
+            })
+            .await?;
         }
         Command::Migrate { action } => match action {
             Migrate::Up => postgres::migrate(&pool).await?,

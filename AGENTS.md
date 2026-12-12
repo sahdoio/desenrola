@@ -18,6 +18,7 @@ one issue per feature; the product page is in Notion (Side Projects → Desenrol
 | `backend/` | REST API and CLI — see [architecture/backend.md](.agents/architecture/backend.md) |
 | `frontend/` | Web app — see [architecture/frontend.md](.agents/architecture/frontend.md) |
 | `Makefile`, `docker-compose.yml`, `.env.example` | Dev commands and local infrastructure — see [SETUP.md](SETUP.md) |
+| `bruno/` | [Bruno](https://www.usebruno.com) collection with every API endpoint, for manual testing |
 | `docs/` | Human guides and domain references ([calculation-rules.md](docs/calculation-rules.md)) |
 | `.agents/rules/` | Rules every change follows |
 | `.agents/architecture/` | How each app is structured and why |
@@ -45,8 +46,8 @@ to start with pending migrations and never migrates by itself.
 ## Non-negotiables at a glance
 
 - **English in the repository**: code, comments, tests, docs, agent docs, skills, commits.
-  Portuguese only in the `pt-BR` translation catalogs. GitHub issues and Notion are written in
-  Portuguese ([language.md](.agents/rules/language.md)).
+  The specs (GitHub issues and Project) are in English as well. Portuguese only in the `pt-BR`
+  translation catalogs and on the Notion page ([language.md](.agents/rules/language.md)).
 - **Backend: modular, pragmatic Clean Architecture** (ports and adapters).
   - Code lives in `src/modules/<module>/{domain,app,infra}` plus a shared kernel in `src/shared/`.
   - Inside a module, dependencies point inwards: `domain` ← `app` ← `infra`.

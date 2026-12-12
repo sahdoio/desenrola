@@ -86,6 +86,7 @@ migration that ran outside your machine.
   when time matters.
 - Handlers: `backend/tests/<m>_http.rs`, `http_server::new(&[&module])` + `oneshot`. Cover every
   status code, both locales where text is returned, and that another workspace cannot read the data.
+- Bruno: add a request per endpoint in `bruno/<module>/` (status-code test, `{{baseUrl}}`).
 - Calculation engines: unit tests next to the code, reference cases and `proptest` invariants.
 - Run `make test` (includes `tests/architecture.rs`) and `make lint`; check the acceptance criteria
   against `make dev`.

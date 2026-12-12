@@ -35,3 +35,8 @@ export function negotiateLocale(header: string | null): Locale {
 
   return best;
 }
+
+// Fills "{name}" placeholders in a dictionary string.
+export function interpolate(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+}

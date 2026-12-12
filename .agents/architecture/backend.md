@@ -28,7 +28,7 @@ backend/
 │   ├── main.rs                   # Clap CLI: serve | migrate up|down|status|reset|fresh|create
 │   ├── lib.rs
 │   ├── modules/
-│   │   └── auth/                 # first module (issue #1)
+│   │   └── auth/                 # sign-up (+ personal workspace), sign-in, sessions (issue #1)
 │   │       ├── mod.rs            # facade + composition root: deps, new, from_deps, routes
 │   │       ├── domain/           # mod.rs (User, Session, errors), ports.rs (traits)
 │   │       ├── app/              # mod.rs (Deps, UseCases), register_user.rs, log_in.rs, …
@@ -122,11 +122,11 @@ mod infra;                                     // nobody else reaches the adapte
 
 pub fn deps(pool: PgPool) -> app::Deps { … }   // production adapters
 
-pub struct AuthModule { pub use_cases: Arc<app::UseCases> }
+pub struct AuthModule { pub use_cases: Arc<app::UseCases>, web: WebSettings }
 
 impl AuthModule {
-    pub fn new(pool: PgPool) -> Self { Self::from_deps(deps(pool)) }
-    pub fn from_deps(deps: app::Deps) -> Self { … }   // tests swap a port (the clock) here
+    pub fn new(pool: PgPool, web: WebSettings) -> Self { Self::from_deps(deps(pool), web) }
+    pub fn from_deps(deps: app::Deps, web: WebSettings) -> Self { … }   // tests swap the clock
 }
 
 impl http_server::Module for AuthModule {
@@ -151,7 +151,14 @@ Allowed, on purpose, where it pays off:
 - `shared::infra::http_server`:
   - `new(&[&dyn Module])` mounts health and every module's routes under `/api`, the 404 fallback,
     and the global middlewares;
-  - `Problem` (problem+json), `RequestLocale` (extractor), `require_json` (per route).
+  - `Problem` (problem+json), `RequestLocale` (extractor), `require_json` (per route),
+    `JsonBody<T>` (JSON body whose parse failure is a translated 400);
+  - `WebSettings`: the rate limiter, `secure_cookies` and `trust_proxy`, built in `main.rs`
+    (`WebSettings::local()` in tests) and handed to modules that need them; `client()` keys rate
+    limits by client address, `throttle()` answers 429 `http.too_many_requests`.
+- `shared::domain::clock::Clock` (port) and `shared::infra::clock::SystemClock`.
+- `shared::infra::rate_limit`: `RateLimiter` with `RedisRateLimiter` (production, fails open)
+  and `MemoryRateLimiter` (tests).
 - `shared::infra::postgres`: `connect`, `MIGRATOR`, `migrate`, `rollback`, `reset`, `status`,
   `require_migrated`, `create_migration`, and `testing::TestDatabase`.
 - `shared::infra::i18n`: `Locale` (negotiation) and `translate(locale, key)`.

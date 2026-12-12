@@ -1,0 +1,13 @@
+meta {
+  name: Auth
+  seq: 2
+}
+
+docs {
+  Issue #1. Run in order: sign up → current session → sign out → current session (signed out)
+  → sign in. "Sign up" picks a fresh email each run and saves it in the `email` runtime
+  variable, which the sign-in requests reuse.
+
+  Rate limits: sign-up 5 per 10 min per client, sign-in 5 per minute per client and email
+  (429 after that). Counters live in Redis; `make redis-shell` then `FLUSHDB` resets them.
+}

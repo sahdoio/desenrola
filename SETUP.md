@@ -78,7 +78,9 @@ so the API, the CLI, the tests and Next.js all see the same values.
 | `POSTGRES_PORT` / `REDIS_PORT` | `5434` / `6381` | host ports |
 | `ADDR` | `127.0.0.1:8092` | API listen address |
 | `DATABASE_URL` | `postgres://desenrola:desenrola@localhost:5434/desenrola` | API, migrations |
-| `REDIS_URL` | `redis://localhost:6381/0` | API (from the auth module on) |
+| `REDIS_URL` | `redis://localhost:6381/0` | API rate limits (required by `serve`) |
+| `SECURE_COOKIES` | `false` | `true` in production: session cookie gets `Secure` |
+| `TRUST_PROXY` | `false` | `true` only behind a proxy that sets `X-Forwarded-For` (rate-limit key) |
 | `RUST_LOG` | `info,tower_http=info` | API log filter |
 | `TEST_DATABASE_URL` | `…/desenrola_test` | tests |
 | `WEB_PORT` | `3031` | web app port |
@@ -105,6 +107,11 @@ make db-migration create_users
 its own throw-away schema inside the `desenrola_test` database (created by `docker/postgres/init`
 the first time the volume starts). Running `cargo test` from an IDE works too if it has
 `TEST_DATABASE_URL` set.
+
+To try the API by hand, open the `bruno/` folder in [Bruno](https://www.usebruno.com) (*Open
+Collection*), pick the **Local** environment and run the requests with `make dev` up. Each request
+has tests for its status code; the session cookie is kept between requests. Too many sign-in or
+sign-up attempts answer 429: `make redis-shell`, then `FLUSHDB`, resets the counters.
 
 ## 7. Web app on Cloudflare Workers
 

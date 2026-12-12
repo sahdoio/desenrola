@@ -1,0 +1,22 @@
+meta {
+  name: Unknown route
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/nothing-here
+  body: none
+  auth: none
+}
+
+docs {
+  Unknown routes answer a translated `application/problem+json` 404.
+}
+
+tests {
+  test("404 problem", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.code).to.equal("http.not_found");
+  });
+}

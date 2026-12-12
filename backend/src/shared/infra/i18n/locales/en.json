@@ -1,6 +1,19 @@
 {
+  "auth.email_invalid": "Enter a valid email.",
+  "auth.email_required": "Enter your email.",
+  "auth.email_taken": "This email is already registered.",
+  "auth.invalid_credentials": "Invalid email or password.",
+  "auth.name_required": "Enter your name.",
+  "auth.name_too_long": "The name must have at most 120 characters.",
+  "auth.password_confirmation_mismatch": "The confirmation does not match the password.",
+  "auth.password_required": "Enter your password.",
+  "auth.password_too_long": "The password must have at most 128 characters.",
+  "auth.password_too_short": "The password must have at least 8 characters.",
+  "auth.unauthenticated": "You are not signed in.",
   "http.internal_error": "Something went wrong. Please try again.",
+  "http.invalid_json": "The request body is not valid JSON.",
   "http.not_found": "The requested resource was not found.",
+  "http.too_many_requests": "Too many attempts. Wait a little and try again.",
   "http.unsupported_media_type": "The request body must be JSON.",
   "validation.failed": "Some fields are invalid."
 }

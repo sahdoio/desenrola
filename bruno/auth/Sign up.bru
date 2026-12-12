@@ -1,0 +1,37 @@
+meta {
+  name: Sign up
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Ana Souza",
+    "email": "{{email}}",
+    "password": "{{password}}",
+    "password_confirmation": "{{password}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("email", `ana+${Date.now()}@desenrola.test`);
+}
+
+docs {
+  Creates the person, their personal workspace and the owner membership, then starts a
+  session: 201 `{ user }` and the `DESENROLASID` cookie. 409 `auth.email_taken`, 422, 429.
+}
+
+tests {
+  test("201 with the user and a session cookie", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+    expect(res.headers["set-cookie"].join(";")).to.contain("DESENROLASID=");
+  });
+}

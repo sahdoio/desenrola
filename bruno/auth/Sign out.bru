@@ -1,0 +1,26 @@
+meta {
+  name: Sign out
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/session
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Ends the session and clears the cookie: always 204. Writes must be `application/json`
+  (415 otherwise), hence the empty JSON body.
+}
+
+tests {
+  test("204", function () {
+    expect(res.status).to.equal(204);
+  });
+}
