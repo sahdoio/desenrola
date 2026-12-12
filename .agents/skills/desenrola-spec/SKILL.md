@@ -6,8 +6,9 @@ description: Read, create or update Desenrola feature specs, which live as issue
 # Specs in the GitHub Project
 
 The spec of every feature is an **issue** in `sahdoio/desenrola`, tracked in the Project
-[Desenrola](https://github.com/users/sahdoio/projects/7) (number `7`, owner `sahdoio`). Issues are
-written in **Brazilian Portuguese** (unlike repository files). The Notion page (Side Projects →
+[Desenrola](https://github.com/users/sahdoio/projects/7) (number `7`, owner `sahdoio`). Issues, their
+titles, comments, labels, milestones and the Project fields are written in **English**, like the
+repository. The Notion page (Side Projects →
 Desenrola) holds the product vision and dated decisions and links to the Project.
 
 ## Read
@@ -15,33 +16,33 @@ Desenrola) holds the product vision and dated decisions and links to the Project
 ```bash
 gh issue view <n> -R sahdoio/desenrola                    # spec, labels, milestone, blocked-by
 gh issue list -R sahdoio/desenrola --state open --limit 50
-gh project item-list 7 --owner sahdoio --format json      # Status, Prioridade, Fase per item
+gh project item-list 7 --owner sahdoio --format json      # Status, Priority, Phase per item
 ```
 
 Respect `blocked by`: do not start an issue whose blockers are open without telling the user.
 
-## Issue body template (pt-BR)
+## Issue body template
 
 ```markdown
-## Objetivo
+## Goal
 
 <what the person can do, and why>
 
-**Prioridade:** P0 | P1 | P2 | P3
+**Priority:** P0 | P1 | P2 | P3
 
-### Depende de
+### Depends on
 
-- #<n> <title> | Nenhuma
+- #<n> <title> | None
 
-### Contrato
+### Contract
 
 <endpoints (method, path, body, statuses), screens, data model — when known>
 
-### Critérios de aceite
+### Acceptance criteria
 
 - [ ] <observable, testable behaviour>
 
-### Fora do escopo
+### Out of scope
 
 - <what is deliberately left out>
 ```
@@ -49,12 +50,12 @@ Respect `blocked by`: do not start an issue whose blockers are open without tell
 ## Create
 
 ```bash
-gh issue create -R sahdoio/desenrola --title "<título>" --body-file <file> \
+gh issue create -R sahdoio/desenrola --title "<title>" --body-file <file> \
   --label backend,frontend --milestone "<milestone>"
 gh project item-add 7 --owner sahdoio --url <issue-url>
 ```
 
-Then set the Project fields `Status`, `Prioridade` and `Fase` (`gh project field-list 7 --owner
+Then set the Project fields `Status`, `Priority` and `Phase` (`gh project field-list 7 --owner
 sahdoio` for ids, `gh project item-edit` to set them), and add dependencies as `blocked by`
 relationships when the dependency is another issue.
 
@@ -73,4 +74,6 @@ relationships when the dependency is another issue.
   issue to match an agreed change is fine.
 - Do not create `specs/` or spec files in the repository.
 - Product decisions with a date go to Notion as well (the "Stack vigente" / "Arquitetura vigente"
-  sections), in Portuguese.
+  sections). The Notion page is the owner's own notes and stays in Portuguese.
+- Text the end user reads (examples of messages, audio phrases) may be quoted in pt-BR inside an
+  English spec.

@@ -45,8 +45,8 @@ to start with pending migrations and never migrates by itself.
 ## Non-negotiables at a glance
 
 - **English in the repository**: code, comments, tests, docs, agent docs, skills, commits.
-  Portuguese only in the `pt-BR` translation catalogs. GitHub issues and Notion are written in
-  Portuguese ([language.md](.agents/rules/language.md)).
+  The specs (GitHub issues and Project) are in English as well. Portuguese only in the `pt-BR`
+  translation catalogs and on the Notion page ([language.md](.agents/rules/language.md)).
 - **Backend: modular, pragmatic Clean Architecture** (ports and adapters).
   - Code lives in `src/modules/<module>/{domain,app,infra}` plus a shared kernel in `src/shared/`.
   - Inside a module, dependencies point inwards: `domain` ← `app` ← `infra`.
