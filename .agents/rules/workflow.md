@@ -26,6 +26,8 @@
 
 - **MUST** — Every new or changed endpoint has an HTTP test (`tests/` of the backend) covering its
   status codes, and the issue's acceptance criteria name the contract (path, body, statuses).
+- **MUST** — The `bruno/` collection has a request for every endpoint (one folder per module), with
+  a test on its status code; add or update it in the same change as the endpoint.
 
 ## Commits
 

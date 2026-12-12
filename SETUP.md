@@ -108,6 +108,11 @@ its own throw-away schema inside the `desenrola_test` database (created by `dock
 the first time the volume starts). Running `cargo test` from an IDE works too if it has
 `TEST_DATABASE_URL` set.
 
+To try the API by hand, open the `bruno/` folder in [Bruno](https://www.usebruno.com) (*Open
+Collection*), pick the **Local** environment and run the requests with `make dev` up. Each request
+has tests for its status code; the session cookie is kept between requests. Too many sign-in or
+sign-up attempts answer 429: `make redis-shell`, then `FLUSHDB`, resets the counters.
+
 ## 7. Web app on Cloudflare Workers
 
 The web app is built with [OpenNext](https://opennext.js.org/cloudflare) for Cloudflare Workers.
